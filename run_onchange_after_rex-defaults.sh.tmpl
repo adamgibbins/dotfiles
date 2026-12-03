@@ -5,6 +5,7 @@ d=com.superlogical.rex
 
 # App
 defaults write $d SUEnableAutomaticChecks -bool true
+defaults write $d RexAppUpdateChannel -string stable
 defaults write $d rex.agents.names-sessions -bool true
 defaults write $d rex.client.remoteControl -bool false
 
@@ -16,6 +17,7 @@ defaults write $d rex.server.tailnet-enabled -bool {{ .personal }}
 defaults write $d rex.server.tailnet-hostname -string {{ $tailnetName | quote }}
 {{- end }}
 if command -v rex >/dev/null; then
+  rex terminfo setup || true
 {{- if .personal }}
   rex server tailscale on --autostart=false || true
   rex server tailscale rename --autostart=false {{ $tailnetName | quote }} || true
@@ -47,7 +49,6 @@ defaults write $d Workspace.showsActivePaneBorder -bool false
 defaults write $d Workspace.activePaneBorderColor -string accent
 defaults write $d Workspace.inactivePaneFadeMode -string both
 defaults write $d Workspace.tintsPanesWithProgramBackground -bool true
-defaults write $d Workspace.usesStandardInactiveWindowPaneStyles -bool true
 defaults write $d Workspace.focusFollowsMouse -bool false
 
 # Terminal

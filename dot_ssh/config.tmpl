@@ -1,4 +1,5 @@
-{{- if .personal -}}
+Include "{{ .chezmoi.homeDir }}/.config/rex/ssh_config"
+{{- if .personal }}
 Include ~/.orbstack/ssh/config
 {{- end }}
 Include ~/.ssh/config.d/*
