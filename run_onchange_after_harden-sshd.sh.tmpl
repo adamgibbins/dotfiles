@@ -1,0 +1,11 @@
+{{- if and .personal (eq .chezmoi.os "darwin") -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+sudo tee /etc/ssh/sshd_config.d/000-harden.conf >/dev/null <<'SSHD'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+AllowUsers aeg
+SSHD
+sudo sshd -t
+{{ end -}}
