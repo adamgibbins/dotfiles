@@ -1,14 +1,13 @@
 [tools]
-"npm:@github/copilot-language-server" = "latest"
 bun = "latest"
-go = "latest"
 cargo-binstall = "latest"
-"gem:ruby-lsp" = "0.26.11"
-ruby = "latest"
+dive = "latest"
+go = "latest"
 node = "latest"
 prek = "latest"
 prettier = "latest"
 python = "latest"
+ruby = "latest"
 ruff = "latest"
 rust = { version = "latest", components = ["rust-analyzer"] }
 shellcheck = "latest"
@@ -16,6 +15,10 @@ shfmt = "latest"
 stylua = "latest"
 terraform = "latest"
 uv = "latest"
+
+"gem:ruby-lsp" = "0.26.11"
+"npm:@github/copilot-language-server" = "latest"
+
 {{- if .personal }}
 claude-code = "latest"
 {{- end }}
