@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# init.js hash: {{ include "dot_config/Hammerspoon2/init.js" | sha256sum }}
+
+app="Hammerspoon 2"
+
+if ! pgrep -qx "$app"; then
+  open -a "$app"
+elif ! echo 'hs.reload()' | hs2 --no-prompt >/dev/null 2>&1; then
+  osascript -e "quit app \"$app\""
+  sleep 1
+  open -a "$app"
+fi
+
+# vim: set ft=sh
