@@ -3,6 +3,9 @@
     "target": "es2022",
     "lib": ["es2022"],
     "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
     "skipLibCheck": true,
     "types": [],
     "rootDir": "src"
