@@ -189,3 +189,31 @@ hs.spoons.use("MouseCircle", {
 hs.permissions.requestNotifications().then((granted) => {
   if (granted) hs.notify.show("Hammerspoon", "Config loaded");
 });
+
+const nextEventItem = hs.menubar.create();
+
+const shownCalendars = ["General"];
+
+async function showNextEvent() {
+  if (!hs.permissions.checkCalendars()) await hs.permissions.requestCalendars();
+  const now = new Date();
+  const horizon = new Date(now.getTime() + 72 * 60 * 60 * 1000);
+  const next = hs.eventkit
+    .events(now, horizon)
+    .filter(
+      (e) =>
+        !e.isAllDay &&
+        e.startDate > now &&
+        shownCalendars.includes(e.calendarTitle ?? ""),
+    )
+    .sort((a, b) => a.startDate.getTime() - b.startDate.getTime())[0];
+  if (!next) return nextEventItem.hide();
+  const isToday = next.startDate.toDateString() === now.toDateString();
+  const day = isToday ? "" : `${next.startDate.toLocaleDateString([], { weekday: "short" })} `;
+  const time = next.startDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  nextEventItem.title = `${day}${time} ${next.title}`;
+  nextEventItem.show();
+}
+
+showNextEvent();
+hs.timer.doEvery(60, showNextEvent);
