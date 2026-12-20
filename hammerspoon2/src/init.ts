@@ -119,10 +119,12 @@ function place(window: HSWindow, bundleID: string) {
   const offset = placements[bundleID];
   if (!screen || !offset) return false;
   const { x, y, w, h } = screen.frame;
-  window.frame =
+  const target =
     offset === "fill"
       ? new HSRect(x, y, w, h)
       : new HSRect(x + offset.x, y + offset.y, offset.w, offset.h);
+  if (window.frame?.equals(target)) return false;
+  window.frame = target;
   return true;
 }
 
