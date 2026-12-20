@@ -1,8 +1,9 @@
 // Hyper is provided by https://hyperkey.app/
 const hyper = ["cmd", "alt", "ctrl", "shift"];
 
-hs.ipc.start()
+hs.ipc.start();
 
+/** @type {HSWindow | null} */
 let previousFocus = null;
 
 function toggleApp(bundleID) {
@@ -114,13 +115,16 @@ function place(window, bundleID) {
   return true;
 }
 
-const filters = new Map(
-  [...allBundleIDs].map((bundleID) => [bundleID, hs.windowfilter.create(bundleID)]),
-);
+const filters = new Map();
+
+for (const bundleID of allBundleIDs) {
+  const filter = hs.windowfilter.create(bundleID);
+  if (filter) filters.set(bundleID, filter);
+}
 
 for (const [bundleID, filter] of filters) {
   filter.on("windowCreated", (window) => {
-    if (place(window, bundleID)) flash(`Moved ${window.application?.name ?? "window"}`);
+    if (window && place(window, bundleID)) flash(`Moved ${window.application?.name ?? "window"}`);
   });
 }
 
@@ -132,6 +136,7 @@ function placeAll() {
 
 hs.hotkey.bind(hyper, "r", placeAll);
 
+/** @type {HSTimer | null} */
 let readyTimer = null;
 
 function placeWhenReady() {
@@ -139,19 +144,20 @@ function placeWhenReady() {
   let lastFrame = "";
   let stablePolls = 0;
   let polls = 0;
-  readyTimer = hs.timer.doEvery(1, () => {
+  const timer = hs.timer.doEvery(1, () => {
     const { screen } = activeLayout();
     const frame = screen ? JSON.stringify(screen.frame) : "";
     stablePolls = frame && frame === lastFrame ? stablePolls + 1 : 0;
     lastFrame = frame;
     if (stablePolls >= 3) {
-      readyTimer.stop();
+      timer.stop();
       placeAll();
       flash("Arranged windows");
     } else if (++polls >= 60) {
-      readyTimer.stop();
+      timer.stop();
     }
   });
+  readyTimer = timer;
 }
 
 hs.screen.on("change", placeWhenReady);
@@ -160,9 +166,12 @@ hs.power.on("systemDidWake", placeWhenReady);
 const audioOutput = "Scarlett Solo USB";
 
 hs.audiodevice.on("dev+", (device) => {
-  if (device?.name === audioOutput) device.setDefaultOutputDevice();
+  if (device?.name === audioOutput && "setDefaultOutputDevice" in device) {
+    device.setDefaultOutputDevice();
+  }
 });
 
+/** @type {HSCanvas | null} */
 let circle = null;
 
 function showMouse() {

@@ -12,3 +12,13 @@ repos:
         entry: sh -c 'rc=0; for f; do chezmoi execute-template < "$f" | shellcheck -s bash - || { echo "^ $f"; rc=1; }; done; exit $rc' --
         language: system
         files: ^run_.*\.sh\.tmpl$
+      - id: prettier-js
+        name: prettier (js)
+        entry: prettier --check
+        language: system
+        files: \.js$
+      - id: tsc-hammerspoon
+        name: tsc (hammerspoon2)
+        entry: tsc --noEmit --allowJs --checkJs --target es2022 --lib es2022 --skipLibCheck --noImplicitAny false --strictNullChecks "/Applications/Hammerspoon 2.app/Contents/Resources/hammerspoon.d.ts"
+        language: system
+        files: ^dot_config/Hammerspoon2/.*\.js$
