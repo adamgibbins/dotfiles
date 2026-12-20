@@ -3,10 +3,9 @@ const hyper = ["cmd", "alt", "ctrl", "shift"];
 
 hs.ipc.start();
 
-/** @type {HSWindow | null} */
-let previousFocus = null;
+let previousFocus: HSWindow | null = null;
 
-function toggleApp(bundleID) {
+function toggleApp(bundleID: string) {
   const focused = hs.window.focusedWindow();
   const frontmost = hs.application.frontmost();
   if (frontmost && frontmost.bundleID === bundleID && previousFocus) {
@@ -35,13 +34,15 @@ for (const [key, bundleID] of Object.entries(apps)) {
   hs.hotkey.bind(hyper, key, () => toggleApp(bundleID));
 }
 
+type Rect = { x: number; y: number; w: number; h: number };
+
 const ultrawide = "C49RG9x";
 
 const findUltrawide = () => hs.screen.all().find((s) => s.name === ultrawide);
 
-const middle = { x: 1130, y: 0, w: 2860, h: 1409 };
+const middle: Rect = { x: 1130, y: 0, w: 2860, h: 1409 };
 
-const bottomLeft = { x: 0, y: 809, w: 1130, h: 600 };
+const bottomLeft: Rect = { x: 0, y: 809, w: 1130, h: 600 };
 
 const middleApps = [
   "com.superlogical.rex",
@@ -53,7 +54,7 @@ const middleApps = [
   "com.google.Chrome",
 ];
 
-const ultrawidePlacements = {
+const ultrawidePlacements: Record<string, Rect> = {
   "com.spotify.client": { x: 3990, y: 809, w: 1130, h: 601 },
   "md.obsidian": { x: 3990, y: 0, w: 1130, h: 1409 },
   "com.omnigroup.OmniFocus4": { x: 3990, y: 0, w: 1130, h: 809 },
@@ -64,9 +65,14 @@ const ultrawidePlacements = {
   ...Object.fromEntries(middleApps.map((id) => [id, middle])),
 };
 
-const fullScreenPlacements = Object.fromEntries(middleApps.map((id) => [id, "fill"]));
+const fullScreenPlacements: Record<string, "fill"> = Object.fromEntries(
+  middleApps.map((id) => [id, "fill"]),
+);
 
-const allBundleIDs = new Set([...Object.keys(ultrawidePlacements), ...middleApps]);
+const allBundleIDs = new Set([
+  ...Object.keys(ultrawidePlacements),
+  ...middleApps,
+]);
 
 function activeLayout() {
   const screen = findUltrawide();
@@ -74,13 +80,18 @@ function activeLayout() {
   return { screen: hs.screen.primary(), placements: fullScreenPlacements };
 }
 
-function flash(text) {
+function flash(text: string) {
   const { screen } = activeLayout();
   if (!screen) return;
   const w = 300;
   const h = 56;
   const { x, y, w: sw, h: sh } = screen.frame;
-  const canvas = hs.canvas.create({ x: x + (sw - w) / 2, y: y + sh * 0.2, w, h });
+  const canvas = hs.canvas.create({
+    x: x + (sw - w) / 2,
+    y: y + sh * 0.2,
+    w,
+    h,
+  });
   canvas.level("screenSaver");
   canvas.ignoreMouseEvents(true);
   canvas.appendElements([
@@ -103,7 +114,7 @@ function flash(text) {
   hs.timer.doAfter(0.6, () => canvas.destroy(0.3));
 }
 
-function place(window, bundleID) {
+function place(window: HSWindow, bundleID: string) {
   const { screen, placements } = activeLayout();
   const offset = placements[bundleID];
   if (!screen || !offset) return false;
@@ -115,7 +126,7 @@ function place(window, bundleID) {
   return true;
 }
 
-const filters = new Map();
+const filters = new Map<string, HSWindowFilter>();
 
 for (const bundleID of allBundleIDs) {
   const filter = hs.windowfilter.create(bundleID);
@@ -124,7 +135,8 @@ for (const bundleID of allBundleIDs) {
 
 for (const [bundleID, filter] of filters) {
   filter.on("windowCreated", (window) => {
-    if (window && place(window, bundleID)) flash(`Moved ${window.application?.name ?? "window"}`);
+    if (window && place(window, bundleID))
+      flash(`Moved ${window.application?.name ?? "window"}`);
   });
 }
 
@@ -136,8 +148,7 @@ function placeAll() {
 
 hs.hotkey.bind(hyper, "r", placeAll);
 
-/** @type {HSTimer | null} */
-let readyTimer = null;
+let readyTimer: HSTimer | null = null;
 
 function placeWhenReady() {
   if (readyTimer) readyTimer.stop();
@@ -171,14 +182,18 @@ hs.audiodevice.on("dev+", (device) => {
   }
 });
 
-/** @type {HSCanvas | null} */
-let circle = null;
+let circle: HSCanvas | null = null;
 
 function showMouse() {
   if (circle) circle.destroy();
   const size = 600;
   const { x, y } = hs.mouse.absolutePosition();
-  const canvas = hs.canvas.create({ x: x - size / 2, y: y - size / 2, w: size, h: size });
+  const canvas = hs.canvas.create({
+    x: x - size / 2,
+    y: y - size / 2,
+    w: size,
+    h: size,
+  });
   circle = canvas;
   canvas.level("screenSaver");
   canvas.ignoreMouseEvents(true);

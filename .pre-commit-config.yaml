@@ -16,9 +16,10 @@ repos:
         name: prettier (js)
         entry: prettier --check
         language: system
-        files: \.js$
+        files: \.(js|ts)$
       - id: tsc-hammerspoon
         name: tsc (hammerspoon2)
-        entry: tsc --noEmit --allowJs --checkJs --target es2022 --lib es2022 --skipLibCheck --noImplicitAny false --strictNullChecks "/Applications/Hammerspoon 2.app/Contents/Resources/hammerspoon.d.ts"
+        entry: tsc -p hammerspoon2 --noEmit
         language: system
-        files: ^dot_config/Hammerspoon2/.*\.js$
+        files: ^hammerspoon2/
+        pass_filenames: false

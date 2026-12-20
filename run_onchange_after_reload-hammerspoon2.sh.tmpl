@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# init.js hash: {{ include "dot_config/Hammerspoon2/init.js" | sha256sum }}
+# init.ts hash: {{ include "hammerspoon2/src/init.ts" | sha256sum }}
+# tsconfig hash: {{ include "hammerspoon2/tsconfig.json" | sha256sum }}
 
 app="Hammerspoon 2"
+
+mise exec -- tsc -p "{{ .chezmoi.sourceDir }}/hammerspoon2" --outDir "$HOME/.config/Hammerspoon2"
 
 if ! pgrep -qx "$app"; then
   open -a "$app"

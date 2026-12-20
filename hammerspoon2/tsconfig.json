@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022"],
+    "strict": true,
+    "skipLibCheck": true,
+    "types": [],
+    "rootDir": "src"
+  },
+  "files": [
+    "src/init.ts",
+    "/Applications/Hammerspoon 2.app/Contents/Resources/hammerspoon.d.ts"
+  ]
+}
