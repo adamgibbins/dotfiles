@@ -65,14 +65,11 @@ const ultrawidePlacements: Record<string, Rect> = {
   ...Object.fromEntries(middleApps.map((id) => [id, middle])),
 };
 
-const fullScreenPlacements: Record<string, "fill"> = Object.fromEntries(
-  middleApps.map((id) => [id, "fill"]),
-);
+const allBundleIDs = Object.keys(ultrawidePlacements);
 
-const allBundleIDs = new Set([
-  ...Object.keys(ultrawidePlacements),
-  ...middleApps,
-]);
+const fullScreenPlacements: Record<string, "fill"> = Object.fromEntries(
+  allBundleIDs.map((id) => [id, "fill"]),
+);
 
 function activeLayout() {
   const screen = findUltrawide();
