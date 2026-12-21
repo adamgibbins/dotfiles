@@ -6,7 +6,10 @@ set -euo pipefail
 
 app="Hammerspoon 2"
 
-mise exec -- tsc -p "{{ .chezmoi.sourceDir }}/hammerspoon2" --outDir "$HOME/.config/Hammerspoon2"
+if ! mise exec -- tsc -p "{{ .chezmoi.sourceDir }}/hammerspoon2" --outDir "$HOME/.config/Hammerspoon2"; then
+  echo "hammerspoon2: TypeScript errors above; not reloading" >&2
+  exit 1
+fi
 
 if ! pgrep -qx "$app"; then
   open -a "$app"
