@@ -3,19 +3,26 @@ const hyper = ["cmd", "alt", "ctrl", "shift"];
 
 hs.ipc.start();
 
-let previousFocus: HSWindow | null = null;
+let activeWindow: HSWindow | null =
+  hs.application.frontmost()?.focusedWindow ?? null;
+let previousWindow: HSWindow | null = null;
+
+hs.application.on("didActivate", (app) => {
+  if (!app) return;
+  if (activeWindow?.application?.bundleID !== app.bundleID) {
+    previousWindow = activeWindow;
+  }
+  activeWindow = app.focusedWindow ?? app.mainWindow;
+});
 
 function toggleApp(bundleID: string) {
-  const focused = hs.window.focusedWindow();
-  const frontmost = hs.application.frontmost();
-  if (frontmost && frontmost.bundleID === bundleID && previousFocus) {
-    previousFocus.focus();
-    previousFocus = focused;
-  } else {
-    previousFocus = focused;
-    hs.application.launchOrFocus(bundleID);
+  if (hs.application.frontmost()?.bundleID === bundleID) {
+    previousWindow?.focus();
+    return;
   }
+  void hs.application.launchOrFocus(bundleID);
 }
+
 
 const apps = {
   a: "com.superlogical.rex",
