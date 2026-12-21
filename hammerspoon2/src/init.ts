@@ -172,7 +172,7 @@ function placeWhenReady() {
     lastFrame = frame;
     if (stablePolls >= 3) {
       timer.stop();
-      if (placeAll() > 0) flash("Arranged windows");
+      if (activeLayout().usesSlots && placeAll() > 0) flash("Arranged windows");
     } else if (++polls >= 60) {
       timer.stop();
     }
