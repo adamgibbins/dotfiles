@@ -23,65 +23,53 @@ function toggleApp(bundleID: string) {
   void hs.application.launchOrFocus(bundleID);
 }
 
+// A slot is a rect in unit coordinates, relative to the screen frame.
+type Slot = { x: number; y: number; w: number; h: number };
 
-const apps = {
-  a: "com.superlogical.rex",
-  b: "org.mozilla.firefox",
-  d: "dev.vencord.vesktop",
-  e: "com.microsoft.VSCode",
-  m: "com.fastmail.mac.Fastmail",
-  n: "md.obsidian",
-  o: "com.omnigroup.OmniFocus4",
-  s: "com.spotify.client",
-  t: "com.t3tools.t3code",
-  w: "net.whatsapp.WhatsApp",
+const fill: Slot = { x: 0, y: 0, w: 1, h: 1 };
+
+const sideWidth = 0.22;
+const topHeight = 0.57;
+const slots = {
+  middle: { x: sideWidth, y: 0, w: 1 - 2 * sideWidth, h: 1 },
+  leftTop: { x: 0, y: 0, w: sideWidth, h: topHeight },
+  leftBottom: { x: 0, y: topHeight, w: sideWidth, h: 1 - topHeight },
+  rightFull: { x: 1 - sideWidth, y: 0, w: sideWidth, h: 1 },
+  rightTop: { x: 1 - sideWidth, y: 0, w: sideWidth, h: topHeight },
+  rightBottom: { x: 1 - sideWidth, y: topHeight, w: sideWidth, h: 1 - topHeight },
 };
 
-for (const [key, bundleID] of Object.entries(apps)) {
-  hs.hotkey.bind(hyper, key, () => toggleApp(bundleID));
-}
+type AppConfig = { bundleID: string; slot: Slot; key?: string };
 
-type Rect = { x: number; y: number; w: number; h: number };
+const apps: AppConfig[] = [
+  { bundleID: "com.superlogical.rex", key: "a", slot: slots.middle },
+  { bundleID: "org.mozilla.firefox", key: "b", slot: slots.middle },
+  { bundleID: "dev.vencord.vesktop", key: "d", slot: slots.leftTop },
+  { bundleID: "com.microsoft.VSCode", key: "e", slot: slots.middle },
+  { bundleID: "com.fastmail.mac.Fastmail", key: "m", slot: slots.middle },
+  { bundleID: "md.obsidian", key: "n", slot: slots.rightFull },
+  { bundleID: "com.omnigroup.OmniFocus4", key: "o", slot: slots.rightTop },
+  { bundleID: "com.spotify.client", key: "s", slot: slots.rightBottom },
+  { bundleID: "com.t3tools.t3code", key: "t", slot: slots.middle },
+  { bundleID: "net.whatsapp.WhatsApp", key: "w", slot: slots.leftBottom },
+  { bundleID: "com.anthropic.claudefordesktop", slot: slots.middle },
+  { bundleID: "com.google.Chrome", slot: slots.middle },
+  { bundleID: "org.whispersystems.signal-desktop", slot: slots.leftBottom },
+  { bundleID: "com.tinyspeck.slackmacgap", slot: slots.leftBottom },
+];
+
+for (const { bundleID, key } of apps) {
+  if (key) hs.hotkey.bind(hyper, key, () => toggleApp(bundleID));
+}
 
 const ultrawide = "C49RG9x";
 
 const findUltrawide = () => hs.screen.all().find((s) => s.name === ultrawide);
 
-const middle: Rect = { x: 1130, y: 0, w: 2860, h: 1409 };
-
-const bottomLeft: Rect = { x: 0, y: 809, w: 1130, h: 600 };
-
-const middleApps = [
-  "com.superlogical.rex",
-  "com.t3tools.t3code",
-  "com.anthropic.claudefordesktop",
-  "org.mozilla.firefox",
-  "com.microsoft.VSCode",
-  "com.fastmail.mac.Fastmail",
-  "com.google.Chrome",
-];
-
-const ultrawidePlacements: Record<string, Rect> = {
-  "com.spotify.client": { x: 3990, y: 809, w: 1130, h: 601 },
-  "md.obsidian": { x: 3990, y: 0, w: 1130, h: 1409 },
-  "com.omnigroup.OmniFocus4": { x: 3990, y: 0, w: 1130, h: 809 },
-  "dev.vencord.vesktop": { x: 0, y: 0, w: 1130, h: 809 },
-  "net.whatsapp.WhatsApp": bottomLeft,
-  "org.whispersystems.signal-desktop": bottomLeft,
-  "com.tinyspeck.slackmacgap": bottomLeft,
-  ...Object.fromEntries(middleApps.map((id) => [id, middle])),
-};
-
-const allBundleIDs = Object.keys(ultrawidePlacements);
-
-const fullScreenPlacements: Record<string, "fill"> = Object.fromEntries(
-  allBundleIDs.map((id) => [id, "fill"]),
-);
-
 function activeLayout() {
   const screen = findUltrawide();
-  if (screen) return { screen, placements: ultrawidePlacements };
-  return { screen: hs.screen.primary(), placements: fullScreenPlacements };
+  if (screen) return { screen, usesSlots: true };
+  return { screen: hs.screen.primary(), usesSlots: false };
 }
 
 function flash(text: string) {
@@ -118,41 +106,57 @@ function flash(text: string) {
   hs.timer.doAfter(0.6, () => canvas.destroy(0.3));
 }
 
-function place(window: HSWindow, bundleID: string) {
-  const { screen, placements } = activeLayout();
-  const offset = placements[bundleID];
-  if (!screen || !offset) return false;
-  const { x, y, w, h } = screen.frame;
-  const target =
-    offset === "fill"
-      ? new HSRect(x, y, w, h)
-      : new HSRect(x + offset.x, y + offset.y, offset.w, offset.h);
-  if (window.frame?.equals(target)) return false;
+const frameTolerance = 2;
+
+function framesMatch(a: HSRect, b: HSRect) {
+  return (
+    Math.abs(a.x - b.x) <= frameTolerance &&
+    Math.abs(a.y - b.y) <= frameTolerance &&
+    Math.abs(a.w - b.w) <= frameTolerance &&
+    Math.abs(a.h - b.h) <= frameTolerance
+  );
+}
+
+function place(window: HSWindow, app: AppConfig) {
+  if (!window.isStandard || window.isFullscreen || window.isMinimized) {
+    return false;
+  }
+  const { screen, usesSlots } = activeLayout();
+  if (!screen) return false;
+  const { x, y, w, h } = usesSlots ? app.slot : fill;
+  const target = new HSRect(x, y, w, h).fromUnitRect(screen.frame).floor();
+  if (window.frame && framesMatch(window.frame, target)) return false;
   window.frame = target;
   return true;
 }
 
-const filters = new Map<string, HSWindowFilter>();
+const filters = new Map<AppConfig, HSWindowFilter>();
 
-for (const bundleID of allBundleIDs) {
-  const filter = hs.windowfilter.create(bundleID);
-  if (filter) filters.set(bundleID, filter);
+for (const app of apps) {
+  const filter = hs.windowfilter.create(app.bundleID);
+  if (filter) filters.set(app, filter);
 }
 
-for (const [bundleID, filter] of filters) {
+for (const [app, filter] of filters) {
   filter.on("windowCreated", (window) => {
-    if (window && place(window, bundleID))
+    if (window && place(window, app))
       flash(`Moved ${window.application?.name ?? "window"}`);
   });
 }
 
 function placeAll() {
-  for (const [bundleID, filter] of filters) {
-    filter.windows().forEach((window) => place(window, bundleID));
+  let moved = 0;
+  for (const [app, filter] of filters) {
+    for (const window of filter.windows()) {
+      if (place(window, app)) moved++;
+    }
   }
+  return moved;
 }
 
-hs.hotkey.bind(hyper, "r", placeAll);
+hs.hotkey.bind(hyper, "r", () => {
+  if (placeAll() > 0) flash("Arranged windows");
+});
 
 let readyTimer: HSTimer | null = null;
 
@@ -168,8 +172,7 @@ function placeWhenReady() {
     lastFrame = frame;
     if (stablePolls >= 3) {
       timer.stop();
-      placeAll();
-      flash("Arranged windows");
+      if (placeAll() > 0) flash("Arranged windows");
     } else if (++polls >= 60) {
       timer.stop();
     }
