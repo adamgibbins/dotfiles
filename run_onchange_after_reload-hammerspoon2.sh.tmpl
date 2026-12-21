@@ -10,10 +10,9 @@ mise exec -- tsc -p "{{ .chezmoi.sourceDir }}/hammerspoon2" --outDir "$HOME/.con
 
 if ! pgrep -qx "$app"; then
   open -a "$app"
-elif ! echo 'hs.reload()' | hs2 --no-prompt >/dev/null 2>&1; then
-  osascript -e "quit app \"$app\""
-  sleep 1
-  open -a "$app"
+else
+  # Reload drops the IPC connection before replying, so hs2 exits non-zero.
+  echo 'hs.reload()' | hs2 --no-prompt >/dev/null 2>&1 || true
 fi
 
 # vim: set ft=sh
