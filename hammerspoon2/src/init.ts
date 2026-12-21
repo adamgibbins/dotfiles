@@ -197,7 +197,7 @@ const shownCalendars = ["General"];
 async function showNextEvent() {
   if (!hs.permissions.checkCalendars()) await hs.permissions.requestCalendars();
   const now = new Date();
-  const horizon = new Date(now.getTime() + 72 * 60 * 60 * 1000);
+  const horizon = new Date(now.getTime() + 48 * 60 * 60 * 1000);
   const next = hs.eventkit
     .events(now, horizon)
     .filter(
