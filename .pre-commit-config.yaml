@@ -9,7 +9,7 @@ repos:
         exclude: \.(tmpl|zsh)$
       - id: shellcheck-templates
         name: shellcheck (templates)
-        entry: sh -c 'rc=0; for f; do script=$(chezmoi execute-template < "$f") && printf "%s\n" "$script" | shellcheck -s bash - || { echo "^ $f"; rc=1; }; done; exit $rc' --
+        entry: sh -c 'rc=0; for f; do script=$(chezmoi execute-template --override-data "{\"chezmoi\":{\"os\":\"darwin\"}}" < "$f") && printf "%s\n" "$script" | shellcheck -s bash - || { echo "^ $f"; rc=1; }; done; exit $rc' --
         language: system
         files: ^run_.*\.sh\.tmpl$
       - id: prettier-js
