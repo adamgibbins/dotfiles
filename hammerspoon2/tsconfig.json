@@ -1,6 +1,8 @@
 {
   "compilerOptions": {
     "target": "es2022",
+    "module": "commonjs",
+    "moduleResolution": "bundler",
     "lib": ["es2022"],
     "strict": true,
     "noEmitOnError": true,
@@ -11,8 +13,8 @@
     "types": [],
     "rootDir": "src"
   },
-  "files": [
-    "src/init.ts",
+  "include": [
+    "src",
     "/Applications/Hammerspoon 2.app/Contents/Resources/hammerspoon.d.ts"
   ]
 }

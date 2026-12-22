@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# init.ts hash: {{ include "hammerspoon2/src/init.ts" | sha256sum }}
+{{ range glob (joinPath .chezmoi.sourceDir "hammerspoon2/src/*.ts") -}}
+# {{ base . }} hash: {{ include . | sha256sum }}
+{{ end -}}
 # tsconfig hash: {{ include "hammerspoon2/tsconfig.json" | sha256sum }}
 
 app="Hammerspoon 2"
