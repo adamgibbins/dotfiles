@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # Catches breaking Hammerspoon and tool releases.
+  schedule:
+    - cron: "0 7 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          cache_max_age_days: 1
+          mise_toml: |
+            [tools]
+            chezmoi = "latest"
+            node = "latest"
+            "npm:typescript" = "latest"
+            prek = "latest"
+            prettier = "latest"
+            shellcheck = "latest"
+
+            [settings]
+            minimum_release_age = "3d"
+
+      # The declarations ship only inside the macOS app.
+      - name: Extract Hammerspoon type declarations
+        env:
+          CASK: https://raw.githubusercontent.com/hammerspoon/homebrew-tap/HEAD/Casks/hammerspoon2.rb
+          RELEASES: https://github.com/Hammerspoon/Hammerspoon2/releases/download
+        run: |
+          cask=$(curl -fsSL --retry 3 "$CASK")
+          version=$(awk -F'"' '$1 ~ /^ *version $/ { print $2 }' <<<"$cask")
+          sha256=$(awk -F'"' '$1 ~ /^ *sha256 $/ { print $2 }' <<<"$cask")
+          zip="$RUNNER_TEMP/hammerspoon.zip"
+          curl -fsSL --retry 3 -o "$zip" "$RELEASES/$version/Hammerspoon-2-$version.zip"
+          echo "$sha256  $zip" | sha256sum --check
+          sudo unzip -q "$zip" \
+            "Hammerspoon 2.app/Contents/Resources/hammerspoon.d.ts" -d /Applications
+
+      - name: Configure chezmoi
+        run: |
+          mkdir -p ~/.config/chezmoi
+          cat > ~/.config/chezmoi/chezmoi.toml <<EOF
+          sourceDir = "$GITHUB_WORKSPACE"
+          [data]
+          personal = true
+          email = "ci@example.com"
+          EOF
+
+      - name: Run checks
+        run: prek run --all-files --show-diff-on-failure
