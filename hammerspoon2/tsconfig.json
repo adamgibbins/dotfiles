@@ -3,6 +3,7 @@
     "target": "es2022",
     "lib": ["es2022"],
     "strict": true,
+    "noEmitOnError": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noImplicitReturns": true,
