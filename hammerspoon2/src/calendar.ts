@@ -7,8 +7,7 @@ const maxTitleLength = 30;
 const truncate = (text: string) =>
   text.length > maxTitleLength ? `${text.slice(0, maxTitleLength - 1)}…` : text;
 
-async function showNextEvent() {
-  if (!hs.permissions.checkCalendars()) await hs.permissions.requestCalendars();
+function showNextEvent() {
   const now = new Date();
   const horizon = new Date(now.getTime() + 48 * 60 * 60 * 1000);
   const next = hs.eventkit
@@ -38,7 +37,14 @@ nextEventItem.setClickCallback(() => {
   void hs.application.launchOrFocus("com.apple.iCal");
 });
 
-hs.power.on("systemDidWake", showNextEvent);
+async function startNextEvent() {
+  const granted =
+    hs.permissions.checkCalendars() ||
+    (await hs.permissions.requestCalendars());
+  if (!granted) return;
+  showNextEvent();
+  hs.power.on("systemDidWake", showNextEvent);
+  hs.timer.doEvery(15, showNextEvent);
+}
 
-showNextEvent();
-hs.timer.doEvery(15, showNextEvent);
+void startNextEvent();
