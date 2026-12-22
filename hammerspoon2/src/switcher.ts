@@ -1,24 +1,37 @@
 import { apps } from "./apps";
 import { hyper } from "./hyper";
 
-let activeWindow: HSWindow | null =
-  hs.application.frontmost()?.focusedWindow ?? null;
-let previousWindow: HSWindow | null = null;
+// Bundle IDs, most recently active first.
+let recentApps: string[] = [];
 
-hs.application.on("didActivate", (app) => {
-  if (!app) return;
-  if (activeWindow?.application?.bundleID !== app.bundleID) {
-    previousWindow = activeWindow;
+function recordActive(app: HSApplication | null) {
+  // Accessory apps, such as launchers, are not places to switch back to.
+  if (!app?.bundleID || app.kind !== "standard") return;
+  const { bundleID } = app;
+  recentApps = [bundleID, ...recentApps.filter((id) => id !== bundleID)];
+}
+
+recordActive(hs.application.frontmost());
+hs.application.on("didActivate", recordActive);
+
+function focusPreviousApp(currentID: string) {
+  for (const bundleID of recentApps) {
+    if (bundleID === currentID) continue;
+    const app = hs.application.matchingBundleID(bundleID);
+    if (!app) continue;
+    const window = app.focusedWindow ?? app.mainWindow;
+    if (window) window.focus();
+    else void hs.application.launchOrFocus(bundleID);
+    return;
   }
-  activeWindow = app.focusedWindow ?? app.mainWindow;
-});
+}
 
 function toggleApp(bundleID: string) {
   if (hs.application.frontmost()?.bundleID === bundleID) {
-    previousWindow?.focus();
-    return;
+    focusPreviousApp(bundleID);
+  } else {
+    void hs.application.launchOrFocus(bundleID);
   }
-  void hs.application.launchOrFocus(bundleID);
 }
 
 for (const { bundleID, key } of apps) {
