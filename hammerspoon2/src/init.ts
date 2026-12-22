@@ -36,7 +36,12 @@ const slots = {
   leftBottom: { x: 0, y: topHeight, w: sideWidth, h: 1 - topHeight },
   rightFull: { x: 1 - sideWidth, y: 0, w: sideWidth, h: 1 },
   rightTop: { x: 1 - sideWidth, y: 0, w: sideWidth, h: topHeight },
-  rightBottom: { x: 1 - sideWidth, y: topHeight, w: sideWidth, h: 1 - topHeight },
+  rightBottom: {
+    x: 1 - sideWidth,
+    y: topHeight,
+    w: sideWidth,
+    h: 1 - topHeight,
+  },
 };
 
 type AppConfig = { bundleID: string; slot: Slot; key?: string };
@@ -225,8 +230,13 @@ async function showNextEvent() {
     .sort((a, b) => a.startDate.getTime() - b.startDate.getTime())[0];
   if (!next) return nextEventItem.hide();
   const isToday = next.startDate.toDateString() === now.toDateString();
-  const day = isToday ? "" : `${next.startDate.toLocaleDateString([], { weekday: "short" })} `;
-  const time = next.startDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const day = isToday
+    ? ""
+    : `${next.startDate.toLocaleDateString([], { weekday: "short" })} `;
+  const time = next.startDate.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
   nextEventItem.title = `${day}${time} ${truncate(next.title)}`;
   nextEventItem.show();
 }
