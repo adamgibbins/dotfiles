@@ -1,4 +1,4 @@
-const nextEventItem = hs.menubar.create();
+const nextEventItem = hs.menubar.create(true);
 
 const shownCalendars = ["General"];
 
