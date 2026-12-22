@@ -1,4 +1,4 @@
-import { type AppConfig, apps, fill } from "./apps";
+import { type AppConfig, type Slot, apps, fill } from "./apps";
 import { flash } from "./flash";
 import { hyper } from "./hyper";
 
@@ -28,14 +28,32 @@ function framesMatch(a: HSRect, b: HSRect) {
   );
 }
 
+// Rounds edges rather than sizes, so adjacent slots meet and outer slots reach
+// the screen edge.
+function slotFrame(slot: Slot, screen: HSScreen) {
+  const { x, y, w, h } = new HSRect(
+    slot.x,
+    slot.y,
+    slot.w,
+    slot.h,
+  ).fromUnitRect(screen.frame);
+  const left = Math.round(x);
+  const top = Math.round(y);
+  return new HSRect(
+    left,
+    top,
+    Math.round(x + w) - left,
+    Math.round(y + h) - top,
+  );
+}
+
 function place(window: HSWindow, app: AppConfig) {
   if (!window.isStandard || window.isFullscreen || window.isMinimized) {
     return false;
   }
   const { screen, usesSlots } = activeLayout();
   if (!screen) return false;
-  const { x, y, w, h } = usesSlots ? app.slot : fill;
-  const target = new HSRect(x, y, w, h).fromUnitRect(screen.frame).floor();
+  const target = slotFrame(usesSlots ? app.slot : fill, screen);
   if (window.frame && framesMatch(window.frame, target)) return false;
   window.frame = target;
   return true;
