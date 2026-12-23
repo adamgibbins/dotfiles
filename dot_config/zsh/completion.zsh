@@ -2,6 +2,8 @@ autoload -Uz compinit
 # rebuild daily or when brew adds completions
 if [[ -n $ZSH_CACHE_DIR/.zcompdump(#qN.mh+24) || /opt/homebrew/share/zsh/site-functions -nt $ZSH_CACHE_DIR/.zcompdump ]]; then
   compinit -d "$ZSH_CACHE_DIR/.zcompdump"
+  # compinit leaves an unchanged dump's timestamp alone
+  touch "$ZSH_CACHE_DIR/.zcompdump"
 else
   compinit -C -d "$ZSH_CACHE_DIR/.zcompdump"
 fi
