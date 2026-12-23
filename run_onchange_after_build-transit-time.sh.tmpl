@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# source hash: {{ include "hammerspoon2/transit-time.swift" | sha256sum }}
+
+bin="$HOME/.local/share/hammerspoon2/transit-time"
+mkdir -p "$(dirname "$bin")"
+trap 'rm -f "$bin.tmp"' EXIT
+if swiftc -O -o "$bin.tmp" "{{ .chezmoi.sourceDir }}/hammerspoon2/transit-time.swift"; then
+  mv "$bin.tmp" "$bin"
+else
+  echo "hammerspoon2: transit-time did not build; travel times are unavailable or outdated" >&2
+fi
+
+# vim: set ft=sh
