@@ -90,9 +90,11 @@ defaults write com.apple.ActivityMonitor OpenMainWindow -bool true
 defaults write com.apple.ActivityMonitor ShowCategory -int 0
 
 # Safari
-# Show Develop menu
-defaults write com.apple.Safari IncludeDevelopMenu -bool true
-defaults write com.apple.Safari WebKitDeveloperExtrasEnabledPreferenceKey -bool true
+# Show Develop menu; needs Full Disk Access for the terminal
+{
+  defaults write com.apple.Safari IncludeDevelopMenu -bool true &&
+    defaults write com.apple.Safari WebKitDeveloperExtrasEnabledPreferenceKey -bool true
+} || echo "Safari settings skipped: grant the terminal Full Disk Access" >&2
 
 # Messages
 # No smart quotes
