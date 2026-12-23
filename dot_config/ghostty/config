@@ -13,8 +13,7 @@ macos-option-as-alt = left
 macos-titlebar-style = tabs
 
 background-opacity = 0.95
-background-blur = true
-background-blur-radius = 20
+background-blur = 20
 
 keybind = global:cmd+§=toggle_quick_terminal
 #quick-terminal-position = center
