@@ -225,12 +225,11 @@ test("clicking an event without details shows its full title and time", () => {
     startDate: new Date(2099, 0, 5, 15, 30),
     endDate: new Date(2099, 0, 5, 16, 0),
   });
-  assert.equal(titles.length, 4);
+  assert.equal(titles.length, 2);
   assert.equal(titles[0], title);
   assert.match(titles[1], /30.* – .*00/);
-  assert.deepEqual([...titles.slice(2)], ["-", "Open Calendar"]);
   assert.deepEqual(launched, []);
-  choose("Open Calendar");
+  choose(titles[1]);
   assert.deepEqual(launched, ["com.apple.iCal"]);
 });
 
@@ -294,16 +293,17 @@ test("long notes are shortened, with the full text in a tooltip", () => {
   const rest = Array.from({ length: 8 }, (_, i) => `line ${i + 3}`);
   const notes = ["one", "", "x".repeat(100), ...rest, "hidden"].join("\n");
   const { menu, titles } = clickEvent({ notes });
-  const shown = titles.slice(3, -2);
+  const shown = titles.slice(3);
   assert.deepEqual([...shown], ["one", `${"x".repeat(59)}…`, ...rest, "…"]);
   assert.equal(menu[3].tooltip, notes);
 });
 
-test("event details are not greyed out", () => {
+test("only lines without an action are greyed out", () => {
   const { menu } = clickEvent({ location: "Station", notes: "Platform 9" });
-  for (const entry of menu.filter(({ title }) => title !== "-")) {
-    assert.ok(entry.fn && !entry.disabled, entry.title);
-  }
+  const lines = menu.filter(({ title }) => title !== "-");
+  const greyed = lines.filter((entry) => entry.disabled);
+  assert.equal(greyed.length, 2);
+  for (const entry of lines) assert.equal(!entry.fn, !!entry.disabled);
 });
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));

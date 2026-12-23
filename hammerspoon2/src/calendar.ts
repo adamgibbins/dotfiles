@@ -56,9 +56,6 @@ function timeRange({ startDate, endDate }: HSCalendarEvent) {
 const findLinks = (text: string | null): string[] =>
   text?.match(/https?:\/\/[^\s<>"]*[^\s<>".,;:!?)\]]/gi) ?? [];
 
-// macOS greys out menu items that have no action.
-const keepEnabled = () => {};
-
 const openCalendar = () => void hs.application.launchOrFocus("com.apple.iCal");
 
 function addressOf({ location }: HSCalendarEvent) {
@@ -124,20 +121,18 @@ function noteItems(notes: string | null): HSMenuItem[] {
   return shown.map((title) => ({
     title,
     tooltip: notes ?? "",
-    fn: keepEnabled,
+    disabled: true,
   }));
 }
 
 function eventMenu(event: HSCalendarEvent): HSMenuItem[] {
   const details = [...linkItems(event), ...noteItems(event.notes)];
   return [
-    { title: event.title, fn: keepEnabled },
-    { title: timeRange(event), fn: keepEnabled },
+    { title: event.title, disabled: true },
+    { title: timeRange(event), fn: openCalendar },
     ...locationItems(addressOf(event)),
     ...journeyItems(event),
     ...(details.length ? [{ title: "-" }, ...details] : []),
-    { title: "-" },
-    { title: "Open Calendar", fn: openCalendar },
   ];
 }
 
