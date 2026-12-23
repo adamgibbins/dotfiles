@@ -23,6 +23,7 @@ function createFakeHs() {
   const hotkeys = {};
   const running = {};
   const activationListeners = [];
+  const menubarItem = { setClickCallback() {}, show() {}, hide() {} };
   let frontmost = null;
 
   const hs = {
@@ -41,7 +42,7 @@ function createFakeHs() {
     power: { on() {} },
     audiodevice: { allOutputDevices: () => [], on() {} },
     timer: { doEvery: () => ({ stop() {} }) },
-    menubar: { create: () => ({ setClickCallback() {}, hide() {} }) },
+    menubar: { create: () => menubarItem },
     eventkit: { events: () => [] },
     spoons: { use: async () => ({}) },
     notify: { show() {} },
@@ -54,6 +55,7 @@ function createFakeHs() {
   return {
     hs,
     hotkeys,
+    menubarItem,
     launch(bundleID) {
       const app = { bundleID, kind: "standard", focusedWindow: null };
       running[bundleID] = app;
@@ -128,3 +130,25 @@ test("toggling the frontmost app skips apps that have quit", () => {
 
   assert.equal(spotify.focusedWindow.focusCount, 1);
 });
+
+for (const [minutes, expected] of [
+  [45, "in 45m"],
+  [60, "in 1h"],
+  [119, "in 1h"],
+  [26 * 60, "in 26h"],
+]) {
+  test(`an event ${minutes} minutes away shows as "${expected}"`, () => {
+    const { hs, menubarItem } = createFakeHs();
+    let startDate;
+    hs.eventkit.events = (from) => {
+      startDate = new Date(from.getTime() + minutes * 60_000);
+      return [{ title: "Dentist", calendarTitle: "General", startDate }];
+    };
+    loadConfig(hs);
+    const time = startDate.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    assert.equal(menubarItem.title, `${expected} at ${time} Dentist`);
+  });
+}

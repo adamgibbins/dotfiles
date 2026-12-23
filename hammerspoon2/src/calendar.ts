@@ -7,6 +7,11 @@ const maxTitleLength = 30;
 const truncate = (text: string) =>
   text.length > maxTitleLength ? `${text.slice(0, maxTitleLength - 1)}…` : text;
 
+function timeUntil(date: Date, now: Date) {
+  const minutes = Math.ceil((date.getTime() - now.getTime()) / 60_000);
+  return minutes < 60 ? `in ${minutes}m` : `in ${Math.floor(minutes / 60)}h`;
+}
+
 function showNextEvent() {
   const now = new Date();
   const horizon = new Date(now.getTime() + 48 * 60 * 60 * 1000);
@@ -21,15 +26,11 @@ function showNextEvent() {
     )
     .sort((a, b) => a.startDate.getTime() - b.startDate.getTime())[0];
   if (!next) return nextEventItem.hide();
-  const isToday = next.startDate.toDateString() === now.toDateString();
-  const day = isToday
-    ? ""
-    : `${next.startDate.toLocaleDateString([], { weekday: "short" })} `;
   const time = next.startDate.toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
   });
-  nextEventItem.title = `${day}${time} ${truncate(next.title)}`;
+  nextEventItem.title = `${timeUntil(next.startDate, now)} at ${time} ${truncate(next.title)}`;
   nextEventItem.show();
 }
 
