@@ -143,11 +143,11 @@ test("config loads and binds hotkeys", () => {
 test("toggling the frontmost app focuses the previous app's current window", () => {
   const fake = createFakeHs();
   loadConfig(fake.hs);
-  const firefox = fake.launch("org.mozilla.firefox");
+  const ardia = fake.launch("com.ardia.browser");
   const obsidian = fake.launch("md.obsidian");
-  const oldWindow = (firefox.focusedWindow = createWindow());
-  fake.activate(firefox);
-  const newWindow = (firefox.focusedWindow = createWindow());
+  const oldWindow = (ardia.focusedWindow = createWindow());
+  fake.activate(ardia);
+  const newWindow = (ardia.focusedWindow = createWindow());
   fake.activate(obsidian);
 
   fake.hotkeys.n();
@@ -161,9 +161,9 @@ test("toggling the frontmost app skips apps that have quit", () => {
   loadConfig(fake.hs);
   const spotify = fake.launch("com.spotify.client");
   const obsidian = fake.launch("md.obsidian");
-  const firefox = fake.launch("org.mozilla.firefox");
+  const ardia = fake.launch("com.ardia.browser");
   spotify.focusedWindow = createWindow();
-  for (const app of [spotify, obsidian, firefox]) fake.activate(app);
+  for (const app of [spotify, obsidian, ardia]) fake.activate(app);
   fake.quit(obsidian);
 
   fake.hotkeys.b();

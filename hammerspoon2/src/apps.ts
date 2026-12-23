@@ -23,7 +23,7 @@ export type AppConfig = { bundleID: string; slot: Slot; key?: string };
 
 export const apps: AppConfig[] = [
   { bundleID: "com.superlogical.rex", key: "a", slot: slots.middle },
-  { bundleID: "org.mozilla.firefox", key: "b", slot: slots.middle },
+  { bundleID: "com.ardia.browser", key: "b", slot: slots.middle },
   { bundleID: "dev.vencord.vesktop", key: "d", slot: slots.leftTop },
   { bundleID: "com.microsoft.VSCode", key: "e", slot: slots.middle },
   { bundleID: "io.robbie.HomeAssistant", key: "h", slot: slots.middle },
@@ -35,6 +35,7 @@ export const apps: AppConfig[] = [
   { bundleID: "net.whatsapp.WhatsApp", key: "w", slot: slots.leftBottom },
   { bundleID: "com.anthropic.claudefordesktop", slot: slots.middle },
   { bundleID: "com.google.Chrome", slot: slots.middle },
+  { bundleID: "org.mozilla.firefox", slot: slots.middle },
   { bundleID: "org.whispersystems.signal-desktop", slot: slots.leftBottom },
   { bundleID: "com.tinyspeck.slackmacgap", slot: slots.leftBottom },
 ];
