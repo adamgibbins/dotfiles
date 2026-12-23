@@ -7,11 +7,12 @@ repos:
         language: system
         types: [shell]
         exclude: \.(tmpl|zsh)$
-      - id: shellcheck-templates
-        name: shellcheck (templates)
-        entry: sh -c 'rc=0; for f; do script=$(chezmoi execute-template --override-data "{\"chezmoi\":{\"os\":\"darwin\"}}" < "$f") && printf "%s\n" "$script" | shellcheck -s bash - || { echo "^ $f"; rc=1; }; done; exit $rc' --
+      - id: check-templates
+        name: templates (personal and work)
+        entry: scripts/check-templates.sh
         language: system
-        files: ^run_.*\.sh\.tmpl$
+        files: \.tmpl$
+        exclude: ^\.chezmoi\.toml\.tmpl$
       - id: prettier-js
         name: prettier (js)
         entry: prettier --check

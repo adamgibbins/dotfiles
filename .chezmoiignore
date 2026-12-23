@@ -1,3 +1,4 @@
 justfile
+scripts
 hammerspoon2
 README.md
