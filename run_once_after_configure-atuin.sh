@@ -10,4 +10,4 @@ key=$(op read 'op://Personal/Atuin/Sync key')
 
 ATUIN_PASSWORD=$password ATUIN_ENCRYPTION_KEY=$key \
   atuin login -u "$(op read 'op://Personal/Atuin/username')"
-atuin import auto
+atuin import auto || true
