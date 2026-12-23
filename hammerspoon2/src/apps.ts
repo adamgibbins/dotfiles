@@ -26,6 +26,7 @@ export const apps: AppConfig[] = [
   { bundleID: "org.mozilla.firefox", key: "b", slot: slots.middle },
   { bundleID: "dev.vencord.vesktop", key: "d", slot: slots.leftTop },
   { bundleID: "com.microsoft.VSCode", key: "e", slot: slots.middle },
+  { bundleID: "io.robbie.HomeAssistant", key: "h", slot: slots.middle },
   { bundleID: "com.fastmail.mac.Fastmail", key: "m", slot: slots.middle },
   { bundleID: "md.obsidian", key: "n", slot: slots.rightFull },
   { bundleID: "com.omnigroup.OmniFocus4", key: "o", slot: slots.rightTop },
