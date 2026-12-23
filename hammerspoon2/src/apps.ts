@@ -34,6 +34,7 @@ export const apps: AppConfig[] = [
   { bundleID: "com.t3tools.t3code", key: "t", slot: slots.middle },
   { bundleID: "net.whatsapp.WhatsApp", key: "w", slot: slots.leftBottom },
   { bundleID: "com.anthropic.claudefordesktop", slot: slots.middle },
+  { bundleID: "com.apple.Safari", slot: slots.middle },
   { bundleID: "com.google.Chrome", slot: slots.middle },
   { bundleID: "org.mozilla.firefox", slot: slots.middle },
   { bundleID: "org.whispersystems.signal-desktop", slot: slots.leftBottom },
