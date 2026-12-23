@@ -3,3 +3,4 @@ export XDG_DATA_HOME="${HOME}/.local/share"
 ZDOTDIR="${XDG_CONFIG_HOME}/zsh"
 fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
 export ANTIDOTE_HOME="${XDG_DATA_HOME}/zsh/plugins"
+zstyle ':antidote:bundle:*' min-age 3
