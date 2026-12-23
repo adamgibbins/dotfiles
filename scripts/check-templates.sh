@@ -15,6 +15,15 @@ for personal in true false; do
       run_*.sh.tmpl)
         shellcheck -s bash - <<<"$output"
         ;;
+      dot_config/zsh/*)
+        zsh -n <<<"$output"
+        ;;
+      dot_config/git/*)
+        git config --file - --list <<<"$output" >/dev/null
+        ;;
+      dot_config/homebrew/*)
+        ruby -c <<<"$output" >/dev/null
+        ;;
       *.toml.tmpl)
         # shellcheck disable=SC2016 # $_ is a template variable.
         chezmoi execute-template --with-stdin \

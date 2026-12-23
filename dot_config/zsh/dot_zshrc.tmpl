@@ -63,7 +63,7 @@ export LS_COLORS='rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;
 {{ if not .personal -}}
 export JOB_NAME=adam
 
-# Netskope TLS inspection (IONgroup) re-signs outbound HTTPS with its own CA,
+# TLS inspection re-signs outbound HTTPS with its own CA,
 # which Node/bun don't trust by default. Add it on top of the built-in bundle.
 export NODE_EXTRA_CA_CERTS="${HOME}/.config/certs/netskope-ca.pem"
 {{ end }}
