@@ -9,6 +9,7 @@ KEY_FILE="{{ .chezmoi.homeDir }}/.config/chezmoi/key.txt"
 
 if [ ! -s "$KEY_FILE" ]; then
   mkdir -p "$(dirname "$KEY_FILE")"
+  rm -f "$KEY_FILE.tmp"
   op read 'op://Personal/Chezmoi age encryption key/password' > "$KEY_FILE.tmp"
   mv "$KEY_FILE.tmp" "$KEY_FILE"
 fi
