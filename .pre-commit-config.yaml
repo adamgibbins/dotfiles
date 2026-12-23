@@ -30,3 +30,19 @@ repos:
         language: system
         files: ^hammerspoon2/
         pass_filenames: false
+      - id: actionlint
+        name: actionlint
+        entry: actionlint
+        language: system
+        files: ^\.github/workflows/
+      - id: zizmor
+        name: zizmor
+        entry: zizmor --offline .github
+        language: system
+        files: ^\.github/
+        pass_filenames: false
+      - id: gitleaks
+        name: gitleaks (staged changes)
+        entry: gitleaks git --staged --redact --no-banner
+        language: system
+        pass_filenames: false
