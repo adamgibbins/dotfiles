@@ -14,9 +14,10 @@ upgrade:
     mise upgrade
     zsh -c 'source ~/.local/share/antidote/antidote.zsh && antidote update'
     ~/.local/share/tmux/plugins/tpm/bin/update_plugins all
-    ya pkg upgrade
+    ya pkg upgrade --discard
     chezmoi re-add --source=. ~/.config/yazi/package.toml
     gh extension upgrade --all
     nvim --headless '+Lazy! sync' +qa
+    softwareupdate -ia
 #   chezmoi apply --source=. --refresh-externals
 #   -brew bundle cleanup --global

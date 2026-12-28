@@ -1,14 +1,14 @@
 [[plugin.deps]]
 use = "yazi-rs/plugins:git"
-rev = "6229767"
+rev = "67cefda"
 hash = "347cc6b190eb0c2fd60513cc7ae37412"
 
 [[flavor.deps]]
 use = "gosxrgxx/flexoki-dark"
-rev = "25d28ce"
-hash = "8e6dd7e42a127173e4535993d3e0e393"
+rev = "649e569"
+hash = "c890ec90f1f8275ffa5a2494414f3850"
 
 [[flavor.deps]]
 use = "gosxrgxx/flexoki-light"
-rev = "1b1e677"
-hash = "a80630a255909a511aba8a98d115bc15"
+rev = "55e3fc5"
+hash = "7eca1cc36b7e140340ce4759ee381ca2"
