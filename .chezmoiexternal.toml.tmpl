@@ -25,5 +25,10 @@
     type = "file"
     url = "https://github.com/adamgibbins.keys"
     refreshPeriod = "168h"
-    filter.command = "sed"
-    filter.args = ["/./s/^/{{ list "adam@adamgibbins.com" .email | uniq | join "," }} /"]
+    filter.command = "awk"
+    # GitHub lists only current login keys; the retired key verifies older commits
+    filter.args = [
+        "-v", "signer={{ list "adam@adamgibbins.com" .email | uniq | join "," }}",
+        "-v", "retired=ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK1L6jibL4jIzDGEQT+fva/ILyfwMzFTdsXsT9Ic+Byc",
+        "NF { print signer, $0 } END { print signer, retired }",
+    ]

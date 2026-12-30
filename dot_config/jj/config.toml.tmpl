@@ -14,7 +14,7 @@ show-cryptographic-signatures = true
 # Sign on push, not every commit
 behavior = "drop"
 backend = "ssh"
-key = "~/.ssh/id_ed25519.pub"
+key = "~/.ssh/{{ if .personal }}id_ecdsa{{ else }}id_ed25519{{ end }}.pub"
 backends.ssh.allowed-signers = "~/.config/git/allowed_signers"
 
 [git]
