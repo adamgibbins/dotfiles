@@ -36,6 +36,7 @@ export const apps: AppConfig[] = [
   { bundleID: "com.anthropic.claudefordesktop", slot: slots.middle },
   { bundleID: "com.apple.Safari", slot: slots.middle },
   { bundleID: "com.google.Chrome", slot: slots.middle },
+  { bundleID: "io.readwise.read", slot: slots.middle },
   { bundleID: "org.mozilla.firefox", slot: slots.middle },
   { bundleID: "org.whispersystems.signal-desktop", slot: slots.leftBottom },
   { bundleID: "com.tinyspeck.slackmacgap", slot: slots.leftBottom },
